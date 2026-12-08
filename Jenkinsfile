@@ -12,25 +12,36 @@ pipeline {
     stages {
         stage('init') {
             steps {
+                sh """
                 terraform init
+                """
             }
         }
 
         stage('select workspace') {
             steps {
+                sh """
                terraform workspace select ${params.ENVIRONMENT} 
+               """
             }
         }
-       stage('plan') {
-            steps {
-               terraform plan --var-file ${params.ENVIRONMENT}.tfvars 
-            }
-        }
-       stage('apply') {
-            steps {
-               terraform apply --var-file ${params.ENVIRONMENT}.tfvars --auto-approve
-            }
-        }
+      stage('Terraform Plan') {
+    steps {
+        sh """
+            terraform plan \
+            -var-file=${params.ENVIRONMENT}.tfvars
+        """
+    }
+}
+     stage('Terraform Apply') {
+    steps {
+        sh """
+            terraform apply \
+            -var-file=${params.ENVIRONMENT}.tfvars \
+            --auto-approve
+        """
+    }
+}
     }
 
     post {
