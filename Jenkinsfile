@@ -6,9 +6,6 @@ pipeline {
         AWS_SECRET_ACCESS_KEY = credentials('aws-secret-access-key')
         AWS_DEFAULT_REGION = 'eu-north-1'
     }
-
-    
-}
     parameters {
         choice(
             name: 'ENVIRONMENT',
