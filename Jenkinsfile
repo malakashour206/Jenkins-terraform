@@ -1,16 +1,17 @@
+
 pipeline {
     agent any
 
-   environment {
-        AWS_ACCESS_KEY_ID = credentials('aws-token')
-        AWS_DEFAULT_REGION = 'eu-north-1'
-    }
     parameters {
         choice(
             name: 'ENVIRONMENT',
             choices: ['dev', 'stg', 'prod'],
             description: 'Select the environment'
         )
+    }
+
+    environment {
+        AWS_DEFAULT_REGION = 'eu-north-1'
     }
 
     stages {
@@ -25,39 +26,63 @@ pipeline {
                 }
             }
         }
-        stage('init') {
+
+        stage('Init') {
             steps {
-                sh """
-                terraform init
-                """
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-token',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh 'terraform init'
+                }
             }
         }
 
-   stage('Select Workspace') {
-    steps {
-        sh """
-            terraform workspace select ${params.ENVIRONMENT} || \
-            terraform workspace new ${params.ENVIRONMENT}
-        """
-    }
-}
-      stage('Terraform Plan') {
-    steps {
-        sh """
-            terraform plan \
-            -var-file=${params.ENVIRONMENT}.tfvars
-        """
-    }
-}
-     stage('Terraform Apply') {
-    steps {
-        sh """
-            terraform apply \
-            -var-file=${params.ENVIRONMENT}.tfvars \
-            --auto-approve
-        """
-    }
-}
+        stage('Select Workspace') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-token',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh """
+                        terraform workspace select -or-create ${params.ENVIRONMENT}
+                    """
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-token',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh """
+                        terraform plan \
+                        -var-file=${params.ENVIRONMENT}.tfvars
+                    """
+                }
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-token',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh """
+                        terraform apply \
+                        -var-file=${params.ENVIRONMENT}.tfvars \
+                        -auto-approve
+                    """
+                }
+            }
+        }
     }
 
     post {
