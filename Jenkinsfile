@@ -1,6 +1,16 @@
 pipeline {
     agent any
+pipeline {
+    agent any
 
+    environment {
+        AWS_ACCESS_KEY_ID = credentials('aws-access-key-id')
+        AWS_SECRET_ACCESS_KEY = credentials('aws-secret-access-key')
+        AWS_DEFAULT_REGION = 'eu-north-1'
+    }
+
+    
+}
     parameters {
         choice(
             name: 'ENVIRONMENT',
