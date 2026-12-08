@@ -18,13 +18,14 @@ pipeline {
             }
         }
 
-        stage('select workspace') {
-            steps {
-                sh """
-               terraform workspace select ${params.ENVIRONMENT} 
-               """
-            }
-        }
+   stage('Select Workspace') {
+    steps {
+        sh """
+            terraform workspace select ${params.ENVIRONMENT} || \
+            terraform workspace new ${params.ENVIRONMENT}
+        """
+    }
+}
       stage('Terraform Plan') {
     steps {
         sh """
