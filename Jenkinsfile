@@ -23,6 +23,8 @@ pipeline {
                 )]) {
                     sh 'aws sts get-caller-identity'
                 }
+            }
+        }
         stage('init') {
             steps {
                 sh """
